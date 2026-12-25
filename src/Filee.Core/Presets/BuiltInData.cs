@@ -231,14 +231,31 @@ public static class BuiltInData
         },
     ];
 
+    /// <summary>The default embroidery folder on the donut: the most used machine formats.</summary>
+    public const string EmbroideryGroupId = "embroidery-formats";
+
     /// <summary>
-    /// Embroidery targets: a design becomes DST, Janome JEF or Brother PES.
+    /// Embroidery targets: the popular machine formats and the folder that fans them out on the donut.
     /// </summary>
     public static List<Preset> EmbroideryPresets() =>
     [
         new() { Id = "to-dst", Name = "DST", TargetFormat = "dst" },
         new() { Id = "to-jef", Name = "JEF", TargetFormat = "jef" },
         new() { Id = "to-pes", Name = "PES", TargetFormat = "pes" },
+        new() { Id = "to-exp", Name = "EXP", TargetFormat = "exp" },
+        new() { Id = "to-vp3", Name = "VP3", TargetFormat = "vp3" },
+        new() { Id = "to-hus", Name = "HUS", TargetFormat = "hus" },
+        new() { Id = "to-pec", Name = "PEC", TargetFormat = "pec" },
+        new() { Id = "to-xxx", Name = "XXX", TargetFormat = "xxx" },
+        new() { Id = "to-sew", Name = "SEW", TargetFormat = "sew" },
+        new()
+        {
+            Id = EmbroideryGroupId,
+            Name = "Embroidery",
+            Kind = PresetKind.Group,
+            TargetFormat = Preset.GroupTarget,
+            SubPresetIds = ["to-dst", "to-jef", "to-pes", "to-exp", "to-vp3", "to-hus", "to-pec", "to-xxx", "to-sew"],
+        },
     ];
 
     /// <summary>
@@ -1045,8 +1062,16 @@ public static class BuiltInData
         {
             Id = "embroidery",
             NameKey = "profile.embroidery",
-            Extensions = ["dst", "jef", "pes"],
-            PresetIds = ["to-dst", "to-jef", "to-pes", "to-png", "to-pdf", "to-svg"],
+            Extensions =
+            [
+                "dst", "jef", "pes", "10o", "101", "a100", "100", "bro", "csd", "dsb", "dsz",
+                "emd", "exp", "exy", "e00", "e01", "e02", "fxy", "f00", "f01", "f02", "gt",
+                "hus", "inb", "iqp", "jef+", "ksm", "m3", "max", "mit", "new", "pcq", "pcm",
+                "pcs", "pec", "phb", "phc", "pmu", "pum", "sew", "sef", "shv", "sst", "stc",
+                "stx", "tbf", "u01", "u00", "u02", "vip", "vp3", "vp4", "xxx", "z01",
+                "zhs", "zxy", "z00", "z02",
+            ],
+            PresetIds = [EmbroideryGroupId, "to-png", "to-pdf", "to-svg"],
             BackPresetIds = ["to-jpg", "to-webp", "to-tiff", "to-dxf", "zip-all"],
         };
         var vectorAt = profiles.FindIndex(p => p.Id == "vector");

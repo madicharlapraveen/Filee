@@ -33,9 +33,45 @@ public class DstFormatTests
         Assert.True(SettingsMigrations.ApplyToLibrary(142, presets, profiles));
 
         var embroidery = profiles.Single(p => p.Id == "embroidery");
-        Assert.Contains("to-dst", embroidery.PresetIds);
+        Assert.Contains(BuiltInData.EmbroideryGroupId, embroidery.PresetIds);
         Assert.All(["dst", "jef", "pes"], e => Assert.DoesNotContain(e, vector.Extensions));
         Assert.Equal("embroidery", ProfileSelector.Select(profiles, ["design.dst"])?.Id);
+    }
+
+    [Fact]
+    public void Version_158_adds_the_embroidery_formats_folder_to_existing_libraries()
+    {
+        var presets = BuiltInData.CreatePresets();
+        var profiles = BuiltInData.CreateProfiles();
+        presets.RemoveAll(p => p.Id is "to-exp" or "to-vp3" or "to-hus" or "to-pec" or "to-xxx" or "to-sew"
+            or "embroidery-formats");
+        var embroidery = profiles.Single(p => p.Id == "embroidery");
+        embroidery.PresetIds = ["to-dst", "to-jef", "to-pes", "to-png", "to-pdf", "to-svg"];
+
+        Assert.True(SettingsMigrations.ApplyToLibrary(157, presets, profiles));
+
+        foreach (var id in new[] { "to-exp", "to-vp3", "to-hus", "to-pec", "to-xxx", "to-sew", "embroidery-formats" })
+            Assert.Contains(id, presets.Select(p => p.Id));
+        Assert.Equal(BuiltInData.CreateProfiles().Single(p => p.Id == "embroidery").PresetIds, embroidery.PresetIds);
+        var group = presets.Single(p => p.Id == BuiltInData.EmbroideryGroupId);
+        Assert.Equal(9, group.SubPresetIds.Count);
+    }
+
+    [Fact]
+    public void Version_158_keeps_a_custom_embroidery_donut()
+    {
+        var presets = BuiltInData.CreatePresets();
+        var profiles = BuiltInData.CreateProfiles();
+        presets.RemoveAll(p => p.Id is "to-exp" or "to-vp3" or "to-hus" or "to-pec" or "to-xxx" or "to-sew"
+            or "embroidery-formats");
+        string[] front = ["to-dst", "to-dxf", "to-png"];
+        var embroidery = profiles.Single(p => p.Id == "embroidery");
+        embroidery.PresetIds = [.. front];
+
+        SettingsMigrations.ApplyToLibrary(157, presets, profiles);
+
+        Assert.Equal(front, embroidery.PresetIds);
+        Assert.Contains("to-exp", presets.Select(p => p.Id));
     }
 
     [Fact]
@@ -49,7 +85,9 @@ public class DstFormatTests
 
         Assert.True(SettingsMigrations.ApplyToLibrary(142, presets, profiles));
 
-        Assert.Equal(["dst", "jef"], profiles.Single(p => p.Id == "embroidery").Extensions);
+        var embroidery = profiles.Single(p => p.Id == "embroidery");
+        Assert.Contains("jef", embroidery.Extensions);
+        Assert.Contains("10o", embroidery.Extensions);
         Assert.Equal("embroidery", ProfileSelector.Select(profiles, ["badge.jef"])?.Id);
         Assert.Equal("mine", ProfileSelector.Select(profiles, ["badge.pes"])?.Id);
         Assert.DoesNotContain("dst", profiles.Single(p => p.Id == "vector").Extensions);
@@ -68,8 +106,8 @@ public class DstFormatTests
 
         SettingsMigrations.ApplyToLibrary(142, presets, profiles);
 
-        Assert.DoesNotContain(profiles, p => p.Id == "embroidery");
         Assert.Equal("vector", ProfileSelector.Select(profiles, ["design.dst"])?.Id);
+        Assert.Contains("mine", profiles.Single(p => p.Id == "vector").PresetIds);
         Assert.Contains(presets, p => p.Id == "to-dst"); // in the palette
     }
 
